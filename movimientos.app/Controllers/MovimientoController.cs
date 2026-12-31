@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using movimientos.app.Application;
 using movimientos.app.core.Core.Dtos;
 using movimientos.app.core.Infrastructure;
 using movimientos.app.core.Infrastructure.Interface;
@@ -12,12 +13,21 @@ namespace movimientos.app.Controllers
         private readonly IMovimientoService _movimientoService;
         private readonly ICategoriaService _categoriaService;
         private readonly IMetodoPagoService _metodoPagoService;
+        private readonly IComprobanteService _comprobanteService;
+        private readonly IComprobanteStorageService _comprobanteStorageService;
 
-        public MovimientoController(IMovimientoService movimientoService, ICategoriaService categoriaService, IMetodoPagoService metodoPagoService)
+        public MovimientoController(
+            IMovimientoService movimientoService,
+            ICategoriaService categoriaService,
+            IMetodoPagoService metodoPagoService,
+            IComprobanteService comprobanteService,
+            IComprobanteStorageService comprobanteStorageService)
         {
             _movimientoService = movimientoService;
             _categoriaService = categoriaService;
             _metodoPagoService = metodoPagoService;
+            _comprobanteService = comprobanteService;
+            _comprobanteStorageService = comprobanteStorageService;
         }
 
         [HttpGet("health")]
@@ -29,20 +39,26 @@ namespace movimientos.app.Controllers
         [HttpGet]
         public async Task<IActionResult> GetMovimientos([FromQuery] int categoria, [FromQuery] int mes, [FromQuery]int anio, int PageSize, int PageNumber)
         {
-            var movimientos = await _movimientoService.GetMovimientosByCategoriaAsync(categoria, mes, anio, PageSize, PageNumber);
+            var movimientos = (await _movimientoService.GetMovimientosByCategoriaAsync(categoria, mes, anio, PageSize, PageNumber)).ToList();
             foreach (var item in movimientos)
             {
                 item.metodopago = await _metodoPagoService.GetById(item.id_metodopago);
                 item.categoria = await _categoriaService.GetCategoriaByIdAsync((int)item?.Id_Categoria);
                 item.subcategoria = item?.Id_subcategoria != null ? await _categoriaService.GetCategoriaByIdAsync((int)item?.Id_subcategoria) : new CategoriaDTO();
             }
+
+            await AttachComprobantesAsync(movimientos);
             return Ok(movimientos);
         }
         [HttpGet("GetMovimientoId")]
         public async Task<IActionResult> GetMovimientoId([FromQuery] int categoria)
         {
             var movimientos = await _movimientoService.GetMovimientoById(categoria);
-            movimientos.metodopago = await _metodoPagoService.GetById(movimientos.id_metodopago);
+            if (movimientos is not null)
+            {
+                movimientos.metodopago = await _metodoPagoService.GetById(movimientos.id_metodopago);
+                movimientos.comprobantes = (await _comprobanteService.GetByMovimientoIdAsync(movimientos.Id)).ToList();
+            }
 
             return Ok(movimientos);
         }
@@ -50,8 +66,8 @@ namespace movimientos.app.Controllers
         [HttpPost]
         public async Task<IActionResult> AddMovimiento([FromBody] MovimientoDTO movimiento)
         {
-            int result = await _movimientoService.AddMovimientoAsync(movimiento);
-            return result > 0 ? Ok("Movimiento agregado") : BadRequest("Error al agregar");
+            int newId = await _movimientoService.AddMovimientoReturnIdAsync(movimiento);
+            return newId > 0 ? Ok(new { id = newId, message = "Movimiento agregado" }) : BadRequest("Error al agregar");
         }
 
         [HttpPost("sync")]
@@ -72,8 +88,18 @@ namespace movimientos.app.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteMovimiento(int id)
         {
+            var comprobantes = await _comprobanteService.GetByMovimientoIdAsync(id);
             int result = await _movimientoService.DeleteMovimientoAsync(id);
-            return result > 0 ? Ok("Movimiento eliminado") : BadRequest("Error al eliminar");
+            if (result > 0)
+            {
+                foreach (var comprobante in comprobantes)
+                {
+                    _comprobanteStorageService.DeleteFileIfExists(comprobante.Ruta_Relativa);
+                }
+                return Ok("Movimiento eliminado");
+            }
+
+            return BadRequest("Error al eliminar");
         }
         [HttpGet("totales")]
         public async Task<IActionResult> GetTotales(int mes, int anio)
@@ -171,6 +197,26 @@ namespace movimientos.app.Controllers
                 item.subcategoria = item?.Id_subcategoria != null ? await _categoriaService.GetCategoriaByIdAsync((int)item?.Id_subcategoria) : new CategoriaDTO();
             }
             return Ok(m);
+        }
+
+        private async Task AttachComprobantesAsync(IReadOnlyCollection<MovimientoDTO> movimientos)
+        {
+            if (movimientos.Count == 0)
+            {
+                return;
+            }
+
+            var comprobantes = await _comprobanteService.GetByMovimientoIdsAsync(movimientos.Select(m => m.Id));
+            var lookup = comprobantes
+                .GroupBy(c => c.Id_Movimiento)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            foreach (var mov in movimientos)
+            {
+                mov.comprobantes = lookup.TryGetValue(mov.Id, out var list)
+                    ? list
+                    : new List<ComprobanteDto>();
+            }
         }
     }
 }

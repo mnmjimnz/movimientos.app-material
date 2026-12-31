@@ -44,4 +44,6 @@ RUN dotnet publish "movimientos.app.csproj" -c $BUILD_CONFIGURATION -o /app/publ
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+RUN mkdir -p /app/Data/Backups /app/Data/Comprobantes
+VOLUME ["/app/Data"]
 ENTRYPOINT ["dotnet", "movimientos.app.dll"]

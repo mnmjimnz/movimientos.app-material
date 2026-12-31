@@ -1,4 +1,4 @@
-﻿namespace movimientos.app.core.Core.Dtos
+namespace movimientos.app.core.Core.Dtos
 {
     public class MovimientoDTO
     {
@@ -14,5 +14,6 @@
         public MetodoPagoDto? metodopago { get; set; }
         public int? Id_subcategoria { get; set; }
         public CategoriaDTO? subcategoria { get; set; }
+        public List<ComprobanteDto>? comprobantes { get; set; }
     }
 }

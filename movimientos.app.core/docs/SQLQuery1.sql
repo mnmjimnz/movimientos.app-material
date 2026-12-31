@@ -48,3 +48,16 @@ ADD CONSTRAINT fk_categoria_padre
 
 ALTER TABLE Movimientos 
 ADD id_subcategoria INT NULL;
+
+
+CREATE TABLE MovimientoComprobantes (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    id_movimiento INT NOT NULL,
+    nombre_original NVARCHAR(255) NOT NULL,
+    ruta_relativa NVARCHAR(500) NOT NULL,
+    content_type NVARCHAR(100) NOT NULL,
+    tamano_bytes BIGINT NOT NULL,
+    fecha_subida DATETIME2 NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_MovimientoComprobantes_Movimientos
+        FOREIGN KEY (id_movimiento) REFERENCES Movimientos(id) ON DELETE CASCADE
+);

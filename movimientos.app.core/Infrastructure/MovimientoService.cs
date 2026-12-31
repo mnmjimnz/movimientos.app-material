@@ -35,6 +35,14 @@ namespace movimientos.app.core.Infrastructure
             return await _repository.InsertAsync(sql, movimiento);
         }
 
+        public async Task<int> AddMovimientoReturnIdAsync(MovimientoDTO movimiento)
+        {
+            string sql = @"INSERT INTO Movimientos (monto, cantidad, descripcion, fecha, tipo, id_categoria, id_metodopago, id_subcategoria) 
+                           VALUES (@Monto, @Cantidad, @Descripcion, @Fecha, @Tipo, @Id_Categoria, @id_metodopago, @id_subcategoria);
+                           SELECT CAST(SCOPE_IDENTITY() AS INT);";
+            return await _repository.InsertScalarAsync(sql, movimiento);
+        }
+
         public async Task<int> AddMovimientosMasivosAsync(List<MovimientoDTO> movimientos)
         {
             int processed = 0;

@@ -1,3 +1,6 @@
 docker build -t finanzas_app .
 
-docker run -d -p 8091:80 --name finanzas_app -e ASPNETCORE_URLS="http://+:80" finanzas_app
+docker run -d -p 8091:80 --name finanzas_app -e ASPNETCORE_URLS="http://+:80" -e BackupSettings__FolderPath="/app/Data/Backups" -e StorageSettings__ComprobantesPath="/app/Data/Comprobantes" -v "${PWD}/docker-data/backups:/app/Data/Backups" -v "${PWD}/docker-data/comprobantes:/app/Data/Comprobantes" finanzas_app
+
+# O usando docker compose:
+docker compose up -d --build

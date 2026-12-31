@@ -364,3 +364,8 @@ FodyWeavers.xsd
 
 # Java heap dumps
 *.hprof
+
+# Datos locales de ejecución (backups y comprobantes)
+movimientos.app/Data/
+docker-data/
+Comprobantes/
