@@ -1,3 +1,4 @@
+using movimientos.app.Application;
 using movimientos.app.core.Core.Dtos;
 using movimientos.app.core.Infrastructure;
 using movimientos.app.core.Infrastructure.Interface;
@@ -7,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.Configure<ConnectionString>(builder.Configuration.GetSection("ConnectionStrings"));
+builder.Services.Configure<BackupOptions>(builder.Configuration.GetSection("BackupSettings"));
 builder.Services.AddTransient<IGenericRepository<MovimientoDTO>, GenericRepository<MovimientoDTO>>();
 builder.Services.AddTransient<IGenericRepository<CategoriaDTO>, GenericRepository<CategoriaDTO>>();
 builder.Services.AddTransient<IGenericRepository<DataAnualDto>, GenericRepository<DataAnualDto>>();
@@ -14,6 +16,11 @@ builder.Services.AddTransient<IGenericRepository<MetodoPagoDto>, GenericReposito
 builder.Services.AddTransient<IMovimientoService, MovimientoService>();
 builder.Services.AddTransient<ICategoriaService, CategoriaService>();
 builder.Services.AddTransient<IMetodoPagoService, MetodoPagoService>();
+builder.Services.AddTransient<IBackupRepository, BackupRepository>();
+builder.Services.AddTransient<IBackupService, BackupService>();
+builder.Services.AddSingleton<BackupCoordinator>();
+builder.Services.AddSingleton<IBackupCoordinator>(sp => sp.GetRequiredService<BackupCoordinator>());
+builder.Services.AddHostedService<BackupBackgroundService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

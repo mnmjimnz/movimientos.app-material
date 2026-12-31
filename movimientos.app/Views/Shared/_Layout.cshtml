@@ -37,10 +37,17 @@
     <header>
         <!-- Navbar -->
         <nav class="navbar navbar-expand-lg navbar-light navbar-spendee mb-4">
-            <div class="container-fluid px-md-4">
+            <div class="container-fluid px-md-4 d-flex justify-content-between align-items-center">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Totales">
                     <i class="fas fa-wallet me-2"></i>Inicio
                 </a>
+                <button type="button"
+                        id="btnManualBackup"
+                        class="btn btn-outline-primary btn-sm"
+                        data-mdb-ripple-init
+                        title="Generar y descargar backup SQL de la base de datos">
+                    <i class="fas fa-database me-1"></i> Backup SQL
+                </button>
             </div>
         </nav>
         <!-- Navbar -->
@@ -55,6 +62,17 @@
             &copy; 2025 - movimientos.app - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
+
+    <div id="backupToast"
+         class="position-fixed bottom-0 end-0 m-3 p-3 rounded-4 shadow d-none text-white"
+         style="z-index: 1080; min-width: 280px; max-width: 380px;"
+         role="status"
+         aria-live="polite">
+        <div class="d-flex align-items-center justify-content-between gap-2">
+            <span id="backupToastMessage" class="small fw-semibold"></span>
+            <button type="button" id="backupToastClose" class="btn-close btn-close-white btn-sm" aria-label="Cerrar"></button>
+        </div>
+    </div>
 
     <!-- MDB -->
     <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/7.1.0/mdb.umd.min.js"></script>
