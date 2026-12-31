@@ -21,8 +21,8 @@ namespace movimientos.app.Controllers
         }
         public async Task<IActionResult> Movimientos(int id, string catname)
         {
-            // Aquí puedes usar el id para obtener datos relacionados con la categoría seleccionada
-            ViewBag.CategoriaId = id; // Pasar el id de la categoría a la vista si lo necesitas
+            // AquÃ­ puedes usar el id para obtener datos relacionados con la categorÃ­a seleccionada
+            ViewBag.CategoriaId = id; // Pasar el id de la categorÃ­a a la vista si lo necesitas
             ViewBag.NombreCategoria = catname;
             return View();
         }
@@ -47,6 +47,10 @@ namespace movimientos.app.Controllers
             return View();
         }
         public async Task<IActionResult> VerMovimientosPorSubCategoria()
+        {
+            return View();
+        }
+        public async Task<IActionResult> CompararMovimientos()
         {
             return View();
         }

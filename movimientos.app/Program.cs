@@ -18,6 +18,8 @@ builder.Services.AddTransient<ICategoriaService, CategoriaService>();
 builder.Services.AddTransient<IMetodoPagoService, MetodoPagoService>();
 builder.Services.AddTransient<IBackupRepository, BackupRepository>();
 builder.Services.AddTransient<IBackupService, BackupService>();
+builder.Services.AddTransient<IComparacionRepository, ComparacionRepository>();
+builder.Services.AddTransient<IComparacionService, ComparacionService>();
 builder.Services.AddSingleton<BackupCoordinator>();
 builder.Services.AddSingleton<IBackupCoordinator>(sp => sp.GetRequiredService<BackupCoordinator>());
 builder.Services.AddHostedService<BackupBackgroundService>();
