@@ -563,16 +563,16 @@
             body.html(html);
         });
         function cargarsubCategorias(idSeleccionado = null) {
-            $.get('/api/categoria/getsubcategorias', function (metodosPago) {
+            $.get(`/api/categoria/getsubcategoriasbyidpadre?id_padre=${categoriaId}`, function (subcategorias) {
                 let select = $('#id_subcategoria');
-                select.empty().append('<option value="">Seleccione un método</option>');
+                select.empty().append('<option value="">Seleccione subcategoría...</option>');
 
-                metodosPago.forEach(metodo => {
-                    let selected = idSeleccionado === metodo.id ? 'selected' : '';
-                    select.append(`<option value="${metodo.id}" ${selected}>${metodo.nombre}</option>`);
+                subcategorias.forEach(subcategoria => {
+                    let selected = idSeleccionado === subcategoria.id ? 'selected' : '';
+                    select.append(`<option value="${subcategoria.id}" ${selected}>${subcategoria.nombre}</option>`);
                 });
             }).fail(function (error) {
-                console.error('Error al obtener los métodos de pago:', error);
+                console.error('Error al obtener las subcategorías:', error);
             });
         }
         function guardarSubCategoriaRapida() {
@@ -587,6 +587,7 @@
                 data: JSON.stringify({ nombre: nombre, id_padre: id_padre }),
                 contentType: 'application/json',
                 success: function (result) {
+                    $('#newSubName').val('');
                     let myModal = mdb.Modal.getInstance(document.getElementById('nuevaSubCategoriaModal'));
                     if (myModal) myModal.hide();
                     cargarsubCategorias(result);

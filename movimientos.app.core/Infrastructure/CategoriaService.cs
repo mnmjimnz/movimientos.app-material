@@ -1,4 +1,4 @@
-﻿using movimientos.app.core.Core.Dtos;
+using movimientos.app.core.Core.Dtos;
 using movimientos.app.core.Infrastructure.Interface;
 
 namespace movimientos.app.core.Infrastructure
@@ -25,8 +25,8 @@ namespace movimientos.app.core.Infrastructure
         }
         public async Task<IEnumerable<CategoriaDTO>> GetAllCategoriasByIdPadre(int id_padre)
         {
-            string sql = $"SELECT * FROM Categoria WHERE id_padre = {id_padre}";
-            return await _repository.GetAllAsync(sql, id_padre);
+            string sql = "SELECT * FROM Categoria WHERE id_padre = @id_padre;";
+            return await _repository.GetAllAsync(sql, new { id_padre });
         }
         // Obtener una categoría por su ID
         public async Task<CategoriaDTO> GetCategoriaByIdAsync(int id)

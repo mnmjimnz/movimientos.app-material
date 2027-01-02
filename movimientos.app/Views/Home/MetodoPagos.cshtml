@@ -1,174 +1,217 @@
-﻿<div class="container">
-    <h3>
-        Total montos virtuales por mes
-    </h3>
-    <div class="row">
-        <div class="col-sm-8"></div>
-        <div class="col-sm-2">
-                <button type="button" class="btn btn-sm btn-light" id="btnAtras">Atras</button>
-            </div>
-            <div class="col-sm-2">
-                <button class="btn btn-primary btn-sm" id="addMovimientoBtn" data-bs-toggle="modal" data-bs-target="#metodoModal" onclick="limpiarFormulario()">Agregar Movimiento</button>
-            </div>
+@{
+    ViewData["Title"] = "Métodos de Pago";
+}
+
+<div class="container mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h3 class="mb-1">Gestión de Métodos de Pago</h3>
+            <small class="text-muted">Administra tus métodos de pago disponibles</small>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnAtras" data-mdb-ripple-init>
+                <i class="fas fa-arrow-left me-1"></i> Volver
+            </button>
+            <button type="button"
+                    class="btn btn-primary btn-sm"
+                    id="addMetodoBtn"
+                    data-mdb-ripple-init>
+                <i class="fas fa-plus me-1"></i> Agregar Método
+            </button>
+        </div>
     </div>
-    
-    <div id="metodosList">
+
+    <div class="card">
+        <div class="card-body">
+            <div id="metodosList" class="table-responsive"></div>
+            <div class="d-flex justify-content-between mt-3">
+                <button id="previousPage" class="btn btn-outline-primary btn-sm" data-mdb-ripple-init onclick="changePage(-1)">
+                    <i class="fas fa-chevron-left me-1"></i> Anterior
+                </button>
+                <button id="nextPage" class="btn btn-outline-primary btn-sm" data-mdb-ripple-init onclick="changePage(1)">
+                    Siguiente <i class="fas fa-chevron-right ms-1"></i>
+                </button>
+            </div>
+        </div>
     </div>
-    <div class="d-flex justify-content-between"><button id="previousPage" class="btn btn-primary" onclick="changePage(-1)">Anterior</button><button id="nextPage" class="btn btn-primary" onclick="changePage(1)">Siguiente</button></div>
+
+    <!-- Modal Agregar/Editar Método de Pago -->
     <div class="modal fade" id="metodoModal" tabindex="-1" aria-labelledby="metodoModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="metodoModalLabel">Agregar Metodo de Pago</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <form id="metodoForm">
-                            <input type="hidden" id="metodoId" />
-                            <div class="mb-3">
-                                <label for="metodo" class="form-label">Metodo</label>
-                                <input type="text" class="form-control" id="metodo" required />
-                            </div>
-                            <button type="submit" class="btn btn-success" id="submitBtn">Guardar Movimiento</button>
-                        </form>
-                    </div>
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="metodoModalLabel">Agregar Método de Pago</h5>
+                    <button type="button" class="btn-close" data-mdb-ripple-init data-mdb-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="metodoForm">
+                        <input type="hidden" id="metodoId" />
+                        <div class="mb-3">
+                            <label for="metodo" class="form-label">Método de pago</label>
+                            <input type="text" class="form-control" id="metodo" required />
+                        </div>
+                        <button type="submit" class="btn btn-success" id="submitBtn" data-mdb-ripple-init>Guardar Método</button>
+                    </form>
                 </div>
             </div>
         </div>
-         <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmar Eliminación</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        ¿Estás seguro de que deseas eliminar este movimiento?
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Eliminar</button>
-                    </div>
+    </div>
+
+    <!-- Modal Confirmar Eliminación -->
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmar Eliminación</h5>
+                    <button type="button" class="btn-close" data-mdb-ripple-init data-mdb-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    ¿Estás seguro de que deseas eliminar este método de pago?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-mdb-ripple-init data-mdb-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn" data-mdb-ripple-init>Eliminar</button>
                 </div>
             </div>
         </div>
+    </div>
 </div>
+
 <script>
     var PageSize = 5;
     var PageNumber = 1;
+
+    function escapeHtml(text) {
+        return String(text || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
     function changePage(direction) {
         PageNumber += direction;
-        getMovimientos();
+        getMetodosPago();
     }
-    function getMovimientos() {
-        //const mesSeleccionado = $('#mes').val(); // Tomar el mes seleccionado
-        $.get(`/api/metodospagos`, function (data) {
+
+    function getMetodosPago() {
+        $.get('/api/metodospagos', function (data) {
             $('#metodosList').empty();
-            let totalMonto = 0;
-            if (data.length === 0) {
-                $('#metodosList').append('<p>No hay movimientos para esta categoría.</p>');
+            if (!data || data.length === 0) {
+                $('#metodosList').append('<p class="text-muted mb-0">No hay métodos de pago registrados.</p>');
             } else {
                 let table = `
-                                    <table class="table table-sm">
-                                    <thead>
-                                        <tr>
-                                            <th>Metodo Pago</th>
-                                            <th>Acciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                            `;
-                data.forEach(function (movimiento) {
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Método de Pago</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                data.forEach(function (item) {
                     table += `
-                                    <tr>
-                                        <td>${movimiento.metodo}</td>
-                                        <td>
-                                        <button class="btn btn-warning btn-sm editBtn" data-id="${movimiento.id}" data-bs-toggle="modal" data-bs-target="#metodoModal">Editar</button>
-                                        <button class="btn btn-danger btn-sm deleteBtn" data-id="${movimiento.id}" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Eliminar</button>
-                                    </td>
-                                    </tr>
-                                `;
+                        <tr>
+                            <td class="fw-semibold">${escapeHtml(item.metodo)}</td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-warning btn-sm editBtn" data-id="${item.id}">
+                                    <i class="fas fa-pen me-1"></i> Editar
+                                </button>
+                                <button type="button" class="btn btn-danger btn-sm deleteBtn" data-id="${item.id}">
+                                    <i class="fas fa-trash me-1"></i> Eliminar
+                                </button>
+                            </td>
+                        </tr>
+                    `;
                 });
                 table += '</tbody></table>';
                 $('#metodosList').append(table);
             }
             document.getElementById('previousPage').disabled = PageNumber === 1;
-            document.getElementById('nextPage').disabled = data.length < PageSize;
+            document.getElementById('nextPage').disabled = !data || data.length < PageSize;
         });
     }
 
-    $(document).ready(function() {
-            // Llamar a la función para cargar movimientos cuando se carga la página
-            getMovimientos();
-            // Crear o actualizar un movimiento
-            $('#metodoForm').submit(function(e) {
-                e.preventDefault();
-                const id = $('#metodoId').val();
-                const movimiento = {
-                    id: id ? id : 0,
-                    metodo: $('#metodo').val()
-                };
+    function limpiarFormulario() {
+        $('#metodoId').val('');
+        $('#metodo').val('');
+        $('#metodoModalLabel').text('Agregar Método de Pago');
+        $('#submitBtn').text('Guardar Método');
+    }
 
-                const url = id ? `/api/metodospagos` : `/api/metodospagos`; // Siempre la misma URL
-                const method = id ? 'PUT' : 'POST'; // Si tiene id, usar PUT, sino POST
+    $(document).ready(function () {
+        getMetodosPago();
 
-                $.ajax({
-                    url: url,
-                    method: method,
-                    data: JSON.stringify(movimiento),
-                    contentType: 'application/json',
-                    success: function() {
-                        // Limpiar formulario y recargar movimientos
-                        $('#metodoId').val('');
-                        $('#metodo').val('');
-                        $('#submitBtn').text('Agregar Metodo de Pago');
-                        $('#metodoModal').modal('hide');
-                        getMovimientos();
-                    }
-                });
-            });
+        $('#addMetodoBtn').on('click', function () {
+            limpiarFormulario();
+            mdb.Modal.getOrCreateInstance(document.getElementById('metodoModal')).show();
+        });
 
-            // Editar movimiento
-            $(document).on('click', '.editBtn', function() {
-                const id = $(this).data('id');
-                $.ajax({
-                    url: `/api/metodospagos/GetId?metodo=${id}`,
-                    method: 'GET',
-                    success: function(data) {
-                        $('#metodoId').val(data.id);
-                        $('#metodo').val(data.metodo);
-                        $('#submitBtn').text('Actualizar Metodo de Pago');
-                    }
-                });
-            });
+        $('#metodoForm').submit(function (e) {
+            e.preventDefault();
+            const id = $('#metodoId').val();
+            const payload = {
+                id: id ? parseInt(id, 10) : 0,
+                metodo: $('#metodo').val()
+            };
 
-            // Mostrar modal de confirmación para eliminar movimiento
-            $(document).on('click', '.deleteBtn', function() {
-                const id = $(this).data('id');
-                $('#confirmDeleteBtn').data('id', id); // Guardar el ID para usarlo al confirmar la eliminación
-            });
+            const method = id ? 'PUT' : 'POST';
 
-            // Confirmar eliminación de movimiento
-            $('#confirmDeleteBtn').click(function() {
-                const id = $(this).data('id');
-                $.ajax({
-                    url: `/api/metodospagos/${id}`,
-                    method: 'DELETE',
-                    success: function() {
-                        $('#confirmDeleteModal').modal('hide');
-                        getMovimientos();
-                    }
-                });
-            });
-
-            // Actualizar los movimientos cada vez que se cambie el mes
-            $('#btnAtras').click(function () {
-                location.href = "/Home/Totales";
+            $.ajax({
+                url: '/api/metodospagos',
+                method: method,
+                data: JSON.stringify(payload),
+                contentType: 'application/json',
+                success: function () {
+                    limpiarFormulario();
+                    mdb.Modal.getOrCreateInstance(document.getElementById('metodoModal')).hide();
+                    getMetodosPago();
+                },
+                error: function () {
+                    alert('Ocurrió un error al guardar el método de pago.');
+                }
             });
         });
-        function limpiarFormulario(){
-            $('#metodoId').val('');
-            $('#metodo').val('');
-            $('#submitBtn').text('Guardar Metodo de Pago');
-        }
+
+        $(document).on('click', '.editBtn', function () {
+            const id = $(this).data('id');
+            $.ajax({
+                url: `/api/metodospagos/GetId?metodo=${id}`,
+                method: 'GET',
+                success: function (data) {
+                    $('#metodoId').val(data.id);
+                    $('#metodo').val(data.metodo);
+                    $('#metodoModalLabel').text('Editar Método de Pago');
+                    $('#submitBtn').text('Actualizar Método');
+                    mdb.Modal.getOrCreateInstance(document.getElementById('metodoModal')).show();
+                }
+            });
+        });
+
+        $(document).on('click', '.deleteBtn', function () {
+            const id = $(this).data('id');
+            $('#confirmDeleteBtn').data('id', id);
+            mdb.Modal.getOrCreateInstance(document.getElementById('confirmDeleteModal')).show();
+        });
+
+        $('#confirmDeleteBtn').click(function () {
+            const id = $(this).data('id');
+            $.ajax({
+                url: `/api/metodospagos/${id}`,
+                method: 'DELETE',
+                success: function () {
+                    mdb.Modal.getOrCreateInstance(document.getElementById('confirmDeleteModal')).hide();
+                    getMetodosPago();
+                },
+                error: function () {
+                    alert('No se pudo eliminar el método de pago.');
+                }
+            });
+        });
+
+        $('#btnAtras').click(function () {
+            location.href = "/Home/Totales";
+        });
+    });
 </script>
